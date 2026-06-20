@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品管理系统</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg0:#0f1117;--bg1:#16181f;--bg2:#1c1f28;--bg3:#1a1d26;--bg4:#22262f;--bgi:#111318;--bd:#2a2e38;--bdf:#3b82f6;--t1:#e8eaed;--t2:#9ca3af;--t3:#6b7280;--ac:#3b82f6;--ah:#2563eb;--as:rgba(59,130,246,.1);--ok:#22c55e;--os:rgba(34,197,94,.1);--wn:#f59e0b;--ws:rgba(245,158,11,.1);--er:#ef4444;--es:rgba(239,68,68,.1);--r:6px;--rl:10px}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg0);color:var(--t1);line-height:1.5;min-height:100vh}
+.app{display:flex;min-height:100vh}
+.sb{width:220px;background:var(--bg1);border-right:1px solid var(--bd);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10}
+.sb-b{padding:0 20px 20px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.sb-b h1{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.sb-b span{font-size:11px;color:var(--t3);display:block;margin-top:2px}
+.sb-n{padding:0 8px;flex:1;overflow-y:auto}
+.ns{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);padding:12px 12px 4px;user-select:none}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--r);color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;user-select:none}
+.ni:hover{background:var(--bg4);color:var(--t1)}
+.ni.active{background:var(--as);color:var(--ac)}
+.ni svg{width:16px;height:16px;flex-shrink:0}
+.badge{margin-left:auto;font-size:11px;background:var(--bg2);color:var(--t3);padding:0 6px;border-radius:8px;min-width:20px;text-align:center}
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden;margin-left:220px}
+.tb{padding:16px 28px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--bg1);flex-shrink:0}
+.tb-l{display:flex;align-items:center;gap:16px}
+.tb-l h2{font-size:16px;font-weight:600}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--bgi);border:1px solid var(--bd);border-radius:var(--r);padding:7px 12px;width:260px;transition:border-color .15s}
+.sbox:focus-within{border-color:var(--bdf)}
+.sbox svg{width:14px;height:14px;color:var(--t3);flex-shrink:0}
+.sbox input{background:none;border:none;outline:none;color:var(--t1);font-size:13px;width:100%;font-family:inherit}
+.sbox input::placeholder{color:var(--t3)}
+.ct{flex:1;padding:24px 28px;overflow-y:auto}
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.sc{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rl);padding:16px 18px}
+.sc .sl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);margin-bottom:6px}
+.sc .sv{font-size:22px;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:500;font-family:inherit;border:1px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn-p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn-p:hover{background:var(--ah)}
+.btn-g{background:transparent;color:var(--t2);border-color:var(--bd)}
+.btn-g:hover{background:var(--bg4);color:var(--t1)}
+.btn-d{background:var(--es);color:var(--er);border-color:transparent}
+.btn-d:hover{background:var(--er);color:#fff}
+.btn-s{padding:5px 10px;font-size:12px}
+.tw{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.th{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.th h3{font-size:13px;font-weight:600}
+.th .cnt{font-size:11px;color:var(--t3);background:var(--bg2);padding:2px 8px;border-radius:10px;margin-left:8px}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:10px 18px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);border-bottom:1px solid var(--bd);background:var(--bg2);user-select:none}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg4)}
+tbody td{padding:12px 18px;font-size:13px;vertical-align:middle}
+.pc{display:flex;align-items:center;gap:12px}
+.pt{width:36px;height:36px;border-radius:var(--r);overflow:hidden;flex-shrink:0;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.pt img{width:100%;height:100%;object-fit:cover}
+.pt .ni2{color:var(--t3)}
+.pt .ni2 svg{width:16px;height:16px}
+.pn{font-weight:500}
+.ac2{display:flex;gap:6px}
+.sb2{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.sok{background:var(--os);color:var(--ok)}
+.slo{background:var(--ws);color:var(--wn)}
+.sot{background:var(--es);color:var(--er)}
+.cb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500;background:rgba(59,130,246,.1);color:#60a5fa}
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.md{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--rl);width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.md-h{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--bd)}
+.md-h h3{font-size:15px;font-weight:600}
+.md-x{background:none;border:none;color:var(--t3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px}
+.md-x:hover{color:var(--t1);background:var(--bg4)}
+.md-b{padding:24px}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:6px}
+.fi{width:100%;padding:8px 12px;background:var(--bgi);border:1px solid var(--bd);border-radius:var(--r);color:var(--t1);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--bdf)}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.md-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--bd)}
+.ua{border:2px dashed var(--bd);border-radius:var(--r);padding:32px;text-align:center;cursor:pointer;transition:border-color .15s}
+.ua:hover{border-color:var(--ac)}
+.ua svg{width:32px;height:32px;color:var(--t3);margin-bottom:8px}
+.ua p{font-size:13px;color:var(--t3)}
+.ua span{font-size:11px;color:var(--t3);display:block;margin-top:4px}
+.up{display:none;position:relative;text-align:center}
+.up img{max-width:100%;max-height:200px;border-radius:var(--r)}
+.up .rb{position:absolute;top:6px;right:6px;background:var(--er);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+#toasts{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.ts{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r);font-size:13px;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:all .2s}
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+.empty p{font-size:14px}
+.sb-toggle{display:none;position:fixed;top:12px;left:12px;z-index:20;background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r);padding:8px;color:var(--t2);cursor:pointer}
+.sb-toggle svg{width:18px;height:18px}
+@media(max-width:900px){
+  .sb{transform:translateX(-100%);transition:transform .2s}
+  .sb.open{transform:translateX(0)}
+  .mn{margin-left:0}
+  .sb-toggle{display:flex}
+  .sr{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+  .sr{grid-template-columns:1fr}
+  .tb{flex-wrap:wrap;gap:12px}
+  .sbox{width:100%}
+  .fr{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<button class="sb-toggle" onclick="document.querySelector('.sb').classList.toggle('open')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="app">
+<nav class="sb">
+  <div class="sb-b">
+    <h1>产品管理系统</h1>
+    <span>Jewelry Manager</span>
+  </div>
+  <div class="sb-n">
+    <div class="ns">导航</div>
+    <div class="ni active" data-f="all" onclick="setF('all',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      全部产品
+      <span class="badge" id="bAll">0</span>
+    </div>
+    <div class="ni" data-f="low" onclick="setF('low',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      库存预警
+      <span class="badge" id="bLow">0</span>
+    </div>
+    <div class="ns">产品类目</div>
+    <div class="ni" data-f="手链" onclick="setF('手链',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+      手链
+      <span class="badge" id="bSL">0</span>
+    </div>
+    <div class="ni" data-f="项链" onclick="setF('项链',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      项链
+      <span class="badge" id="bNL">0</span>
+    </div>
+    <div class="ni" data-f="戒指" onclick="setF('戒指',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="22"/></svg>
+      戒指
+      <span class="badge" id="bRG">0</span>
+    </div>
+    <div class="ni" data-f="套装" onclick="setF('套装',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      套装
+      <span class="badge" id="bST">0</span>
+    </div>
+  </div>
+</nav>
+<main class="mn">
+  <div class="tb">
+    <div class="tb-l">
+      <h2 id="pageTitle">全部产品</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="sbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search" placeholder="搜索产品名称..." oninput="render()">
+      </div>
+      <button class="btn btn-p" onclick="openAdd()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        添加产品
+      </button>
+    </div>
+  </div>
+  <div class="ct">
+    <div class="sr">
+      <div class="sc"><div class="sl">产品总数</div><div class="sv" id="sTotal">0</div></div>
+      <div class="sc"><div class="sl">总库存</div><div class="sv" id="sStock">0</div></div>
+      <div class="sc"><div class="sl">总成本(库存)</div><div class="sv" id="sCost">¥0</div></div>
+      <div class="sc"><div class="sl">总售价(库存)</div><div class="sv" id="sRevenue">¥0</div></div>
+      <div class="sc"><div class="sl">总利润(库存)</div><div class="sv" id="sProfit">¥0</div></div>
+    </div>
+    <div class="tw">
+      <div class="th">
+        <h3>产品列表<span class="cnt" id="pCnt">0</span></h3>
+      </div>
+      <div id="tBody"></div>
+    </div>
+  </div>
+</main>
+</div>
+<div class="mo" id="pModal">
+<div class="md">
+  <div class="md-h">
+    <h3 id="mTitle">添加产品</h3>
+    <button class="md-x" onclick="closeM('pModal')">&times;</button>
+  </div>
+  <div class="md-b">
+    <form id="pForm" onsubmit="event.preventDefault();saveProd()">
+      <input type="hidden" id="eId">
+      <div class="fg">
+        <label class="fl">产品名称 *</label>
+        <input class="fi" type="text" id="fName" placeholder="输入产品名称" required>
+      </div>
+      <div class="fg">
+        <label class="fl">产品类目 *</label>
+        <select class="fi" id="fCat" required>
+          <option value="">请选择类目</option>
+          <option value="手链">手链</option>
+          <option value="项链">项链</option>
+          <option value="戒指">戒指</option>
+          <option value="套装">套装</option>
+        </select>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">产品售价 (¥) *</label>
+          <input class="fi" type="number" id="fPrice" placeholder="0.00" step="0.01" min="0" required>
+        </div>
+        <div class="fg">
+          <label class="fl">产品成本 (¥) *</label>
+          <input class="fi" type="number" id="fCost" placeholder="0.00" step="0.01" min="0" required>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">产品库存 *</label>
+        <input class="fi" type="number" id="fStock" placeholder="0" min="0" required>
+      </div>
+      <div class="fg">
+        <label class="fl">产品图片</label>
+        <div class="ua" id="uArea" onclick="document.getElementById('fImg').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>点击或拖拽上传图片</p>
+          <span>支持 JPG, PNG, WebP</span>
+        </div>
+        <div class="up" id="uPrev">
+          <img id="pImg" src="" alt="预览">
+          <button class="rb" onclick="rmImg()" type="button">&times;</button>
+        </div>
+        <input type="file" id="fImg" accept="image/*" style="display:none" onchange="prevImg(this)">
+      </div>
+      <div class="md-f">
+        <button type="button" class="btn btn-g" onclick="closeM('pModal')">取消</button>
+        <button type="submit" class="btn btn-p" id="sBtn">保存产品</button>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+<div class="mo" id="dModal">
+<div class="md" style="width:380px">
+  <div class="md-h">
+    <h3>确认删除</h3>
+    <button class="md-x" onclick="closeM('dModal')">&times;</button>
+  </div>
+  <div class="md-b">
+    <p style="font-size:13px;color:var(--t2);margin-bottom:20px" id="dMsg"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-g" onclick="closeM('dModal')">取消</button>
+      <button class="btn btn-d" onclick="confirmDel()">删除</button>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toasts"></div>
+<script>
+var prods=[],curF='all',delId=null,imgData=null;
+var CATEGORIES=['手链','项链','戒指','套装'];
+function gid(){return 'p'+Date.now()+Math.random().toString(36).substr(2,6)}
+function saveData(){try{localStorage.setItem('pm_data',JSON.stringify(prods))}catch(e){}}
+function loadData(){try{var d=localStorage.getItem('pm_data');if(d)prods=JSON.parse(d)}catch(e){prods=[]}}
+function fmt(n){return '\u00a5'+Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtI(n){return '\u00a5'+Number(n).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:0})}
+function setF(f,el){
+  curF=f;
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('active')});
+  if(el)el.classList.add('active');
+  var titles={all:'全部产品',low:'库存预警','\u624b\u94fe':'手链','\u9879\u94fe':'项链','\u6212\u6307':'戒指','\u5957\u88c5':'套装'};
+  document.getElementById('pageTitle').textContent=titles[f]||'全部产品';
+  render();
+}
+function getFiltered(){
+  var q=document.getElementById('search').value.trim().toLowerCase();
+  return prods.filter(function(p){
+    if(q&&p.name.toLowerCase().indexOf(q)===-1)return false;
+    if(curF==='low')return p.stock<=10;
+    if(curF!=='all'&&curF!==p.category)return false;
+    return true;
+  });
+}
+function render(){
+  var list=getFiltered();
+  var total=prods.length;
+  var stock=0,cost=0,revenue=0,profit=0;
+  prods.forEach(function(p){stock+=p.stock;cost+=p.cost*p.stock;revenue+=p.price*p.stock});
+  profit=revenue-cost;
+  document.getElementById('sTotal').textContent=total;
+  document.getElementById('sStock').textContent=stock;
+  document.getElementById('sCost').textContent=fmtI(cost);
+  document.getElementById('sRevenue').textContent=fmtI(revenue);
+  document.getElementById('sProfit').textContent=fmtI(profit);
+  document.getElementById('bAll').textContent=prods.length;
+  document.getElementById('bLow').textContent=prods.filter(function(p){return p.stock<=10}).length;
+  document.getElementById('bSL').textContent=prods.filter(function(p){return p.category==='\u624b\u94fe'}).length;
+  document.getElementById('bNL').textContent=prods.filter(function(p){return p.category==='\u9879\u94fe'}).length;
+  document.getElementById('bRG').textContent=prods.filter(function(p){return p.category==='\u6212\u6307'}).length;
+  document.getElementById('bST').textContent=prods.filter(function(p){return p.category==='\u5957\u88c5'}).length;
+  document.getElementById('pCnt').textContent=list.length;
+  if(list.length===0){
+    document.getElementById('tBody').innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg><p>暂无产品数据</p></div>';
+    return;
+  }
+  var html='<table><thead><tr><th>产品</th><th>类目</th><th>售价</th><th>成本</th><th>库存</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  list.forEach(function(p){
+    var sCls=p.stock===0?'sot':p.stock<=10?'slo':'sok';
+    var sTxt=p.stock===0?'缺货':p.stock<=10?'低库存':'正常';
+    html+='<tr><td><div class="pc"><div class="pt">';
+    if(p.image){
+      html+='<img src="'+p.image+'" alt="'+esc(p.name)+'">';
+    }else{
+      html+='<div class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>';
+    }
+    html+='</div><div><div class="pn">'+esc(p.name)+'</div></div></div></td>';
+    html+='<td><span class="cb">'+esc(p.category||'未分类')+'</span></td>';
+    html+='<td>'+fmt(p.price)+'</td>';
+    html+='<td>'+fmt(p.cost)+'</td>';
+    html+='<td>'+p.stock+'</td>';
+    html+='<td><span class="sb2 '+sCls+'">'+sTxt+'</span></td>';
+    html+='<td><div class="ac2"><button class="btn btn-g btn-s" onclick="openEdit(\''+p.id+'\')" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-d btn-s" onclick="openDel(\''+p.id+'\')" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div></td></tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('tBody').innerHTML=html;
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function openAdd(){
+  document.getElementById('mTitle').textContent='添加产品';
+  document.getElementById('sBtn').textContent='保存产品';
+  document.getElementById('eId').value='';
+  document.getElementById('pForm').reset();
+  rmImg();
+  openM('pModal');
+  setTimeout(function(){document.getElementById('fName').focus()},100);
+}
+function openEdit(id){
+  var p=prods.find(function(x){return x.id===id});
+  if(!p)return;
+  document.getElementById('mTitle').textContent='编辑产品';
+  document.getElementById('sBtn').textContent='更新产品';
+  document.getElementById('eId').value=id;
+  document.getElementById('fName').value=p.name;
+  document.getElementById('fCat').value=p.category||'';
+  document.getElementById('fPrice').value=p.price;
+  document.getElementById('fCost').value=p.cost;
+  document.getElementById('fStock').value=p.stock;
+  if(p.image){
+    imgData=p.image;
+    document.getElementById('pImg').src=p.image;
+    document.getElementById('uArea').style.display='none';
+    document.getElementById('uPrev').style.display='block';
+  }else{
+    rmImg();
+  }
+  openM('pModal');
+  setTimeout(function(){document.getElementById('fName').focus()},100);
+}
+function openDel(id){
+  delId=id;
+  var p=prods.find(function(x){return x.id===id});
+  document.getElementById('dMsg').textContent='确定要删除 "'+(p?p.name:'')+'" 吗？此操作不可撤销。';
+  openM('dModal');
+}
+function prevImg(inp){
+  if(!inp.files||!inp.files[0])return;
+  var f=inp.files[0];
+  
+  var r=new FileReader();
+  r.onload=function(e){
+    imgData=e.target.result;
+    document.getElementById('pImg').src=imgData;
+    document.getElementById('uArea').style.display='none';
+    document.getElementById('uPrev').style.display='block';
+  };
+  r.readAsDataURL(f);
+}
+function rmImg(){
+  imgData=null;
+  document.getElementById('fImg').value='';
+  document.getElementById('uArea').style.display='';
+  document.getElementById('uPrev').style.display='none';
+}
+function saveProd(){
+  var nm=document.getElementById('fName').value.trim();
+  var cat=document.getElementById('fCat').value;
+  var pr=parseFloat(document.getElementById('fPrice').value);
+  var co=parseFloat(document.getElementById('fCost').value);
+  var st=parseInt(document.getElementById('fStock').value,10);
+  if(!nm){toast('请输入产品名称','error');return}
+  if(!cat){toast('请选择产品类目','error');return}
+  if(isNaN(pr)||pr<0){toast('请输入有效售价','error');return}
+  if(isNaN(co)||co<0){toast('请输入有效成本','error');return}
+  if(isNaN(st)||st<0){toast('请输入有效库存','error');return}
+  var eid=document.getElementById('eId').value;
+  if(eid){
+    var i=prods.findIndex(function(x){return x.id===eid});
+    if(i>=0) prods[i]={id:eid,name:nm,category:cat,price:pr,cost:co,stock:st,image:imgData||null,updatedAt:new Date().toISOString()};
+    toast('产品已更新');
+  }else{
+    prods.push({id:gid(),name:nm,category:cat,price:pr,cost:co,stock:st,image:imgData||null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    toast('产品已添加');
+  }
+  saveData();render();closeM('pModal');
+}
+function confirmDel(){
+  if(!delId)return;
+  var p=prods.find(function(x){return x.id===delId});
+  prods=prods.filter(function(x){return x.id!==delId});
+  delId=null;
+  saveData();render();closeM('dModal');
+  toast('"'+(p?p.name:'')+'" 已删除');
+}
+function toast(msg,type){
+  type=type||'ok';
+  var c=document.getElementById('toasts');
+  var t=document.createElement('div');
+  t.className='ts '+type;
+  var icon=type==='ok'
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  t.innerHTML=icon+msg;
+  c.appendChild(t);
+  setTimeout(function(){
+    t.style.opacity='0';
+    t.style.transform='translateY(8px)';
+    t.style.transition='200ms ease';
+    setTimeout(function(){t.remove()},200);
+  },2500);
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeM('pModal');closeM('dModal')}
+});
+document.querySelectorAll('.mo').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)closeM(o.id)});
+});
+loadData();render();
+</script>
+</body>
+</html>
